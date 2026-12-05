@@ -8,6 +8,9 @@ mode, agent error / invalid action handling, game-parameter configuration,
 """
 
 import json
+import subprocess
+import sys
+import textwrap
 
 import pyspiel
 from absl.testing import absltest
@@ -37,6 +40,33 @@ class OpenSpielEnvTest(absltest.TestCase):
     def test_envs_load(self):
         envs = open_spiel_env._register_game_envs([game_type.short_name for game_type in pyspiel.registered_games()])
         self.assertTrue(len(envs) > _REGISTERED_GAMES_THRESHOLD)
+
+    def test_registration_without_hanabi(self):
+        script = textwrap.dedent("""
+            from unittest.mock import patch
+
+            import pyspiel
+
+            load_game = pyspiel.load_game
+            registered_names = [name for name in pyspiel.registered_names() if name != "hanabi"]
+
+            def load_without_hanabi(name, *args, **kwargs):
+                if name.split("(", 1)[0] == "hanabi":
+                    raise RuntimeError("Unknown game 'hanabi'")
+                return load_game(name, *args, **kwargs)
+
+            with (
+                patch.object(pyspiel, "registered_names", return_value=registered_names),
+                patch.object(pyspiel, "load_game", side_effect=load_without_hanabi),
+            ):
+                from kaggle_environments import environments
+
+            assert "open_spiel_connect_four" in environments
+            assert "open_spiel_hanabi" not in environments
+            assert "open_spiel_hanabi_arena" not in environments
+        """)
+        result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=60, check=False)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_strict_mode_agent_error_keeps_per_player_status(self):
         env = make(
