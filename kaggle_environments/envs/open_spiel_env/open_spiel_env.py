@@ -18,8 +18,11 @@ from kaggle_environments import core, utils
 from kaggle_environments.envs.open_spiel_env.games.ant_foraging_arena import ant_foraging_arena_game  # noqa: F401
 from kaggle_environments.envs.open_spiel_env.games.bridge_arena import bridge_arena_game  # noqa: F401
 from kaggle_environments.envs.open_spiel_env.games.coin_game_arena import coin_game_arena_game  # noqa: F401
-from kaggle_environments.envs.open_spiel_env.games.hanabi_arena import hanabi_arena_game  # noqa: F401
 from kaggle_environments.envs.open_spiel_env.games.snake import snake_game  # noqa: F401
+
+# Some OpenSpiel builds omit the native game that Hanabi Arena wraps.
+if "hanabi" in pyspiel.registered_names():
+    from kaggle_environments.envs.open_spiel_env.games.hanabi_arena import hanabi_arena_game  # noqa: F401
 
 # open_spiel.python.games.{ant_foraging, pokerkit_wrapper} register their
 # games with pyspiel at import time and each pulls in ~1s of Python deps
