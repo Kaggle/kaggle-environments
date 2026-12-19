@@ -23,7 +23,7 @@ dependencies = [
     "pettingzoo >= 1.26.1, < 1.28",
     "pokerkit==0.6.3",
     "pydantic >= 2.11.4",
-    "pygame",
+    "pygame-ce",
     "pyjson5",
     "termcolor",
     "requests >= 2.25.1",
@@ -42,6 +42,9 @@ dependencies = [
 ]
 
 requires-python = ">=3.11"
+readme = "README.md"
+license = {file = "LICENSE"}
+keywords = ["Kaggle"]
 
 [dependency-groups]
 dev = [
@@ -54,10 +57,6 @@ dev = [
     "ruff",
     "uv>=0.13.4",  # GHSA-hq85-5cpj-mr62: drops compromised emSign root
 ]
-
-readme = ["README.md"]
-license = ["LICENSE"]
-keywords = ["Kaggle"]
 
 [project.urls]
 Homepage = "https://github.com/Kaggle/kaggle-environments"
