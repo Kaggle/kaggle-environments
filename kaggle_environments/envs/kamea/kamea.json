@@ -1,0 +1,30 @@
+{
+  "name": "kamea",
+  "title": "Kamea",
+  "description": "Two players race to hold two colors on the far rank on a fixed 7x7 board.",
+  "version": "1.0.0",
+  "agents": [2],
+  "configuration": {
+    "episodeSteps": 121,
+    "actTimeout": 120,
+    "illegalMoveForfeit": {
+      "description": "Return a forfeit signal from the LLM harness after exhausting retries.",
+      "enum": [true],
+      "default": true
+    }
+  },
+  "reward": { "description": "Win +1, loss -1, draw 0.", "enum": [-1, 0, 1], "default": 0 },
+  "observation": {
+    "playerId": { "defaults": [0, 1], "enum": [0, 1] },
+    "currentPlayer": { "shared": true, "type": "integer", "default": 0 },
+    "board": { "shared": true, "type": "string", "default": "" },
+    "history": { "shared": true, "type": "array", "items": { "type": "string" }, "default": [] },
+    "legalActions": { "shared": true, "type": "array", "items": { "type": "integer" }, "default": [] },
+    "legalActionStrings": { "shared": true, "type": "array", "items": { "type": "string" }, "default": [] },
+    "observationString": { "shared": true, "type": "string", "default": "" },
+    "isTerminal": { "shared": true, "type": "boolean", "default": false },
+    "repetitions": { "shared": true, "type": "object", "default": {} }
+  },
+  "action": { "description": "Origin index times 49 plus destination index, or a harness envelope containing submission.", "type": ["integer", "object", "null"] },
+  "status": { "defaults": ["ACTIVE", "INACTIVE"] }
+}
