@@ -84,6 +84,7 @@ const KNOWN_STANDALONE_GAME_DIRS = new Set([
   'planet_wars',
   'reinforce_tactics',
   'rps',
+  'tide_shift',
   'werewolf',
   'word_art',
   'word_association',
