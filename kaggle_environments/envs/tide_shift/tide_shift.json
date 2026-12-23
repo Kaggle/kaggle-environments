@@ -1,0 +1,172 @@
+{
+  "name": "tide_shift",
+  "title": "Tide Shift",
+  "description": "Two players compete simultaneously over a shared, symmetric ocean grid to harvest calcium and algae, refine bio-cement at coral nurseries, ride reversing currents, and restore bleached coral for points.",
+  "version": "0.1.0",
+  "agents": [2],
+  "configuration": {
+    "episodeSteps": 500,
+    "actTimeout": 1,
+    "boardSize": {
+      "description": "Square grid side length (in tiles).",
+      "type": "integer",
+      "default": 32,
+      "minimum": 12
+    },
+    "startingParrotfish": {
+      "description": "Number of Parrotfish spawned around each player's home nursery on turn 0.",
+      "type": "integer",
+      "default": 2,
+      "minimum": 1,
+      "maximum": 8
+    },
+    "maxUnitsPerPlayer": {
+      "description": "Maximum total units each player may control.",
+      "type": "integer",
+      "default": 12,
+      "minimum": 1
+    },
+    "centralNurseryCount": {
+      "description": "Number of shared fast central nurseries (must be even).",
+      "type": "integer",
+      "default": 4,
+      "minimum": 0,
+      "maximum": 8,
+      "multipleOf": 2
+    },
+    "homeNurserySlots": {
+      "description": "Processing slots per home nursery.",
+      "type": "integer",
+      "default": 2,
+      "minimum": 1
+    },
+    "homeNurseryProcessTurns": {
+      "description": "Turns per batch at a home nursery without a docked Cleaner Wrasse (halved, min 1, when docked).",
+      "type": "integer",
+      "default": 6,
+      "minimum": 1
+    },
+    "centralNurserySlots": {
+      "description": "Processing slots per central nursery.",
+      "type": "integer",
+      "default": 3,
+      "minimum": 1
+    },
+    "centralNurseryProcessTurns": {
+      "description": "Turns per batch at a central nursery without a docked Cleaner Wrasse (reduced by 1, min 1, when docked).",
+      "type": "integer",
+      "default": 3,
+      "minimum": 1
+    },
+    "centralNurseryBatchLimit": {
+      "description": "Completed batches before a central nursery enters dormancy.",
+      "type": "integer",
+      "default": 10,
+      "minimum": 1
+    },
+    "centralNurseryDormantTurns": {
+      "description": "Number of turns a central nursery stays dormant after reaching centralNurseryBatchLimit (ticks twice as fast while a Cleaner Wrasse is docked).",
+      "type": "integer",
+      "default": 25,
+      "minimum": 1
+    },
+    "recipeExpiryTurns": {
+      "description": "Turns until an unmatched half-slot dissolves.",
+      "type": "integer",
+      "default": 8,
+      "minimum": 1
+    },
+    "outputClaimTurns": {
+      "description": "Turns an ejected bio-cement output stays locked to its depositor before unlocking for anyone (frozen while only the owner's Wrasse is docked; ticks twice as fast while only the rival's Wrasse is docked).",
+      "type": "integer",
+      "default": 8,
+      "minimum": 1
+    },
+    "nurseryIdleLimit": {
+      "description": "Consecutive turns a non-docked unit may remain on the same nursery's 3x3 ring without depositing, withdrawing, or leaving before a current pulse pushes it outward.",
+      "type": "integer",
+      "default": 5,
+      "minimum": 1
+    },
+    "tideCycleTurns": {
+      "description": "Turns between global ocean current reversals.",
+      "type": "integer",
+      "default": 100,
+      "minimum": 1
+    },
+    "fragmentSpawnInterval": {
+      "description": "Turns between deterministic calcium and algae replenishment spawns.",
+      "type": "integer",
+      "default": 15,
+      "minimum": 1
+    },
+    "patchBonus": {
+      "description": "Bonus awarded to the majority restorer when an initial orthogonally connected patch of 3 or more bleached coral tiles is fully restored (ties receive 0).",
+      "type": "integer",
+      "default": 5,
+      "minimum": 0
+    },
+    "bridgeBonus": {
+      "description": "Bonus awarded each time a player merges two previously unconnected eligible nurseries (own home and central nurseries) via an orthogonal chain of their blooming coral touching each nursery within Chebyshev distance 2.",
+      "type": "integer",
+      "default": 15,
+      "minimum": 0
+    },
+    "seed": {
+      "description": "Optional RNG seed for deterministic map generation and fragment spawns. Cleared from configuration after reading and stored on env.info['seed'].",
+      "type": ["integer", "null"],
+      "default": null
+    }
+  },
+  "reward": {
+    "description": "Cumulative player score (restored tiles plus patch and bridge bonuses).",
+    "type": "integer",
+    "default": 0
+  },
+  "observation": {
+    "player": {
+      "description": "Player index (0 or 1).",
+      "type": "integer",
+      "defaults": [0, 1]
+    },
+    "tide": {
+      "description": "Shared current tide state: phase (0 or 1) and turns_to_flip.",
+      "type": "object",
+      "shared": true,
+      "default": {}
+    },
+    "board": {
+      "description": "Shared board state: size, tiles, currents, fragments, and stashes.",
+      "type": "object",
+      "shared": true,
+      "default": {}
+    },
+    "nurseries": {
+      "description": "Shared list of home and central nursery states.",
+      "type": "array",
+      "shared": true,
+      "default": []
+    },
+    "players": {
+      "description": "Shared list of per-player state indexed by player ID.",
+      "type": "array",
+      "shared": true,
+      "default": []
+    },
+    "_patches": {
+      "description": "Internal list of unclaimed initial bleached coral patches (size >= 3) used to score patchBonus. Stripped from agent observations.",
+      "type": "array",
+      "shared": true,
+      "hidden": true,
+      "default": []
+    }
+  },
+  "action": {
+    "description": "Per-turn action object of the form {\"units\": {unit_id: [op, ...args]}, \"build\": [unit_type, ...]}. Omitted or invalid unit actions default to PASS; unfulfilled build entries are skipped.",
+    "type": "object",
+    "default": { "units": {}, "build": [] }
+  },
+  "status": {
+    "defaults": ["ACTIVE", "ACTIVE"]
+  }
+}
