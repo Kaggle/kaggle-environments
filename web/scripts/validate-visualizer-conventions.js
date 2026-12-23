@@ -86,6 +86,7 @@ const KNOWN_STANDALONE_GAME_DIRS = new Set([
   'pyxis',
   'reinforce_tactics',
   'rps',
+  'tide_shift',
   'werewolf',
   'word_art',
   'word_association',

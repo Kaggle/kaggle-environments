@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="56" viewBox="0 0 84 56">
+  <rect width="84" height="56" fill="#d9effa"/>
+  <!-- Extend wave paths past x=0 and x=84 so edge anti-aliasing tiles seamlessly. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path
+      d="M -84 11 C -64 21, -20 21, 0 11 C 20 21, 64 21, 84 11 C 104 21, 148 21, 168 11"
+      stroke="#7db7d8"
+      stroke-width="1.35"
+      stroke-opacity="0.52"
+    />
+    <path
+      d="M -42 39 C -22 49, 22 49, 42 39 C 62 49, 106 49, 126 39"
+      stroke="#6ba8cb"
+      stroke-width="1.2"
+      stroke-opacity="0.38"
+    />
+  </g>
+</svg>
