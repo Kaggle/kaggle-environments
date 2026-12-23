@@ -49,7 +49,7 @@ export interface AnimalSpec {
   product: AnimalProductId;
 }
 
-export type ShapeFunc = 'linear' | 'sq' | 'sqrt' | 'log' | 'log10';
+export type ShapeFunc = 'linear' | 'sq' | 'sqrt' | 'log' | 'log10' | 'hinge';
 
 export interface MarketParam {
   base: number;
@@ -134,6 +134,7 @@ export interface Town {
 /** Per-unit action: a single op for the farmer or one hand. */
 export type UnitAction =
   | ['NORTH' | 'SOUTH' | 'EAST' | 'WEST' | 'PASS']
+  | ['DROP']
   | ['PICKUP', ShedItemId]
   | ['PICKUP', ShedItemId, number]
   | ['PLACE', ShedItemId]

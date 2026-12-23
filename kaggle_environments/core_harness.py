@@ -43,6 +43,9 @@ from litellm.exceptions import (
 
 litellm.drop_params = True
 
+# Cap on output tokens (reasoning + visible content) per LLM call.
+_MAX_OUTPUT_TOKENS = 65536
+
 _RETRYABLE_TRANSPORT_EXCEPTIONS: tuple[type[BaseException], ...] = (
     httpx.TimeoutException,
     httpx.ConnectError,
@@ -129,7 +132,10 @@ _TELEMETRY = get_telemetry_logger(__name__)
 # Reusable prompt templates that game harnesses can use to assemble prompts.
 # These mirror the GameArena ``NO_LEGAL_ACTIONS_RETHINK_APPENDED`` /
 # ``RETHINK_WITH_ENV_*`` templates and are the format the migrated chess 
-# harness was validated against.
+# harness was validated against. One deliberate divergence: the main prompt
+# asks for a brief explanation of the move rather than step-by-step reasoning,
+# because prompts that ask the model to output its reasoning trip Anthropic's
+# reasoning-extraction refusals on newer Claude models.
 
 # Main game prompt. Placeholders:
 #   game_short_name, notation, readable_state_str, move_history,
@@ -140,7 +146,7 @@ Let's play {game_short_name}. The current game state in {notation} is:
 The moves played so far are:
 {move_history}
 You are playing as player {player_name}.
-It is now your turn. Play your strongest move. The move MUST be legal. Reason step by step to come up with your move, then output your final answer in the format "Final Answer: X" where X is your chosen move in {move_notation}.
+It is now your turn. Play your strongest move. The move MUST be legal. Choose your move carefully, then give a brief explanation of it followed by your final answer in the format "Final Answer: X" where X is your chosen move in {move_notation}.
 {rethink_prompt}"""
 
 # Rethink suffix for an unparseable previous response. Placeholder: generation.
@@ -578,7 +584,7 @@ def _call_llm(
     heartbeat while queued, so a dead connection is indistinguishable from
     a live-but-waiting one):
 
-    - ``LLM_READ_TIMEOUT`` (180s): per-read idle-gap. Bounded above by MP's
+    - ``LLM_READ_TIMEOUT`` (600s): per-read idle-gap. Bounded above by MP's
       1-min keepalive cadence during active streaming, below by "how long
       before we call a silent socket dead."
     - ``LLM_CALL_TIMEOUT`` (3600s): total wall-clock across ALL retries.
@@ -594,7 +600,7 @@ def _call_llm(
     _TELEMETRY(calling_llm=True)
     total_start = time.perf_counter()
     total_deadline = int(os.environ.get("LLM_CALL_TIMEOUT", "3600"))
-    read_timeout = int(os.environ.get("LLM_READ_TIMEOUT", "180"))
+    read_timeout = int(os.environ.get("LLM_READ_TIMEOUT", "600"))
     max_transport_retries = int(
         os.environ.get("LLM_CALL_MAX_TRANSPORT_RETRIES", "4")
     )
@@ -628,6 +634,7 @@ def _call_llm(
                 model=model_name,
                 messages=[{"role": "user", "content": prompt}],
                 timeout=per_attempt_timeout,
+                max_tokens=_MAX_OUTPUT_TOKENS,
                 stream=True,
                 stream_options={"include_usage": True},
                 **litellm_kwargs,
@@ -811,6 +818,11 @@ def _setup_model() -> tuple[str, dict[str, Any]]:
             "api_base": f"{os.environ['MODEL_PROXY_URL']}/openapi",
             "api_key": os.environ["MODEL_PROXY_KEY"],
             "reasoning_effort": "high",
+            # litellm (>=1.61, with drop_params=True) silently strips
+            # reasoning_effort for any openai/ model it doesn't recognize as
+            # a reasoning model (Gemini, Claude, Grok, GPT-6, ...). The proxy
+            # translates it per provider, so force it through unconditionally.
+            "allowed_openai_params": ["reasoning_effort"],
         }
     elif "gemini" in model_name.lower() and not model_name.startswith("gemini/"):
         model_name = f"gemini/{model_name}"
