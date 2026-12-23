@@ -91,7 +91,7 @@ def test_rule_property():
     assert "starting speaker rotates to the next player in the list for each subsequent day" in p_rotate.rule
 
     p_random = RoundRobinDiscussion(max_rounds=2, first_to_speak="random")
-    assert "starting speaker is chosen randomly" in p_random.rule
+    assert "starting speaker is chosen randomly once per day" in p_random.rule
 
 
 def test_default_is_rotate():

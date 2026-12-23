@@ -23,10 +23,10 @@ class RoundRobinDiscussion(DiscussionProtocol):
         """
         Args:
             max_rounds: rounds of discussion
-            first_to_speak: Strategy to determine the first speaker for each round.
+            first_to_speak: Strategy to determine the first speaker for each day.
                 - fixed: Always starts from the first player in the player list (if alive).
-                - rotate: Rotates the starting position in the player list for each round.
-                - random: Randomly selects a starting position in the player list for each round.
+                - rotate: Rotates the starting position in the player list each day.
+                - random: Randomly selects a starting position in the player list once per day.
         """
         self.max_rounds = max_rounds
         self._queue: deque[str] = deque()
@@ -51,7 +51,7 @@ class RoundRobinDiscussion(DiscussionProtocol):
                 f"but remains the same for all rounds within that day."
             )
         elif strategy == FirstPlayerStrategy.RANDOM:
-            return f"{base_rule} The starting speaker is chosen randomly for each round."
+            return f"{base_rule} The starting speaker is chosen randomly once per day for all rounds."
         return base_rule
 
     def begin(self, state: GameState):
