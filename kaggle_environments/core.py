@@ -435,7 +435,7 @@ class Environment:
         Note: This is designed to be a lightweight starting point which can
               be integrated with other frameworks (i.e. gym, stable-baselines).
               The reward returned by the "step" function here is a diff between the
-              current and the previous step.
+              current and the previous training decision, including opponents' turns.
 
         Example:
             env = make("rps")
@@ -484,13 +484,14 @@ class Environment:
             return self.__get_shared_state(position).observation
 
         def step(action):
+            previous_reward = self.state[position].reward
             actions, logs = runner.act(action)
             self.step(actions, logs)
             advance()
             agent = self.__get_shared_state(position)
             reward = agent.reward
-            if len(self.steps) > 1 and reward is not None:
-                reward -= self.steps[-2][position].reward
+            if reward is not None and previous_reward is not None:
+                reward -= previous_reward
             return [agent.observation, reward, agent.status != "ACTIVE", agent.info]
 
         reset()
