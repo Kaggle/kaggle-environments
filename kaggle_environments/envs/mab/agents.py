@@ -2,7 +2,7 @@ import random
 
 
 def random_agent(observation, configuration):
-    return random.randrange(configuration.banditCount - 1)
+    return random.randrange(configuration.banditCount)
 
 
 def round_robin_agent(observation, configuration):
