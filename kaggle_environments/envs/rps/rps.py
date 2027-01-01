@@ -26,6 +26,7 @@ def interpreter(state, env):
         if is_player1_valid:
             player1.status = "DONE"
             player1.reward = 1
+            player1.observation.reward = 1
             return state
 
     if not is_player1_valid:
@@ -35,6 +36,7 @@ def interpreter(state, env):
         if is_player2_valid:
             player2.status = "DONE"
             player2.reward = 1
+            player2.observation.reward = 1
             return state
         else:
             return state
@@ -44,8 +46,6 @@ def interpreter(state, env):
     player1.reward += score
     player2.observation.lastOpponentAction = player1.action
     player2.reward -= score
-    player1.observation.reward = int(player1.reward)
-    player2.observation.reward = int(player2.reward)
     remaining_steps = env.configuration.episodeSteps - player1.observation.step - 1
 
     # This is the last step
@@ -56,6 +56,8 @@ def interpreter(state, env):
         if abs(player1.reward) < env.configuration.tieRewardThreshold:
             player1.reward = 0
             player2.reward = 0
+    player1.observation.reward = int(player1.reward)
+    player2.observation.reward = int(player2.reward)
     return state
 
 
@@ -67,11 +69,14 @@ def renderer(state, env):
     # This line prints results each round, good for debugging
     for i in range(1, rounds_played):
         step = env.steps[i]
+        if any(player.status in ("INVALID", "ERROR", "TIMEOUT") for player in step):
+            board += f"Round {i}: {step[0].status} vs {step[1].status}\n"
+            continue
         right_move = step[0].observation.lastOpponentAction
         left_move = step[1].observation.lastOpponentAction
         board += f"Round {i}: {sign_names[left_move]} vs {sign_names[right_move]}, Score: {step[0].reward} to {step[1].reward}\n"
 
-    board += f"Game ended on round {rounds_played - 1}, final score: {state[0].reward} to {state[0].reward}\n"
+    board += f"Game ended on round {rounds_played - 1}, final score: {state[0].reward} to {state[1].reward}\n"
     return board
 
 

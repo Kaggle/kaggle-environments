@@ -107,3 +107,23 @@ def test_agent_reward():
     assert last_step[0]["observation"]["step"] == last_step[0]["observation"]["reward"]
     assert last_step[0]["observation"]["reward"] == -last_step[1]["observation"]["reward"]
     assert json["statuses"] == ["DONE", "DONE"]
+
+
+def test_threshold_tie_updates_terminal_observations():
+    env = make("rps", configuration={"episodeSteps": 3, "tieRewardThreshold": 3})
+    env.run([rock, paper])
+    assert [player.observation.reward for player in env.steps[1]] == [-1, 1]
+    assert [player.observation.reward for player in env.steps[-1]] == [0, 0]
+
+
+def test_forfeit_updates_winner_observation():
+    env = make("rps")
+    env.run([rock, negative_move_agent])
+    assert env.steps[-1][0].observation.reward == 1
+    assert env.render(mode="ansi").endswith("final score: 1 to None\n")
+
+
+def test_final_score_displays_both_players():
+    env = make("rps", configuration={"episodeSteps": 2, "tieRewardThreshold": 1})
+    env.run([paper, rock])
+    assert env.render(mode="ansi").endswith("final score: 1.0 to -1.0\n")
